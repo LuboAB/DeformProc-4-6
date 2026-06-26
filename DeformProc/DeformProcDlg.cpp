@@ -66,6 +66,16 @@ void CDeformProcDlg::DoDataExchange(CDataExchange* pDX)
 	DDX_Control(pDX, IDC_EDIT8, txt_X2);
 	DDX_Control(pDX, IDC_EDIT9, txt_Y2);
 	DDX_Control(pDX, IDC_EDIT10, txt_XY2);
+	DDX_Control(pDX, IDC_EDIT11, txt_X5);
+	DDX_Control(pDX, IDC_EDIT12, txt_Y5);
+	DDX_Control(pDX, IDC_EDIT13, txt_X6);
+	DDX_Control(pDX, IDC_EDIT14, txt_Y6);
+	DDX_Control(pDX, IDC_EDIT15, txt_XStress3);
+	DDX_Control(pDX, IDC_EDIT16, txt_YStress3);
+	DDX_Control(pDX, IDC_EDIT17, txt_XYStress3);
+	DDX_Control(pDX, IDC_EDIT18, txt_XStress4);
+	DDX_Control(pDX, IDC_EDIT19, txt_YStress4);
+	DDX_Control(pDX, IDC_EDIT20, txt_XYStress4);
 
 }
 
@@ -421,6 +431,14 @@ void CDeformProcDlg::OnBnClickedOk()
 	txt_X4.SetWindowTextW(str);
 	str.Format(_T("%.6e"), d_all[8]);
 	txt_Y4.SetWindowTextW(str);
+	str.Format(_T("%.6e"), d_all[9]);
+	txt_X5.SetWindowTextW(str);
+	str.Format(_T("%.6e"), d_all[10]);
+	txt_Y5.SetWindowTextW(str);
+	str.Format(_T("%.6e"), d_all[11]);
+	txt_X6.SetWindowTextW(str);
+	str.Format(_T("%.6e"), d_all[12]);
+	txt_Y6.SetWindowTextW(str);
 	str.Format(_T("%.6e"), DY_YL[1][1]);
 	txt_X1.SetWindowTextW(str);
 	str.Format(_T("%.6e"), DY_YL[2][1]);
@@ -433,6 +451,18 @@ void CDeformProcDlg::OnBnClickedOk()
 	txt_Y2.SetWindowTextW(str);
 	str.Format(_T("%.6e"), DY_YL[3][2]);
 	txt_XY2.SetWindowTextW(str);
+	str.Format(_T("%.6e"), DY_YL[1][3]);
+	txt_XStress3.SetWindowTextW(str);
+	str.Format(_T("%.6e"), DY_YL[2][3]);
+	txt_YStress3.SetWindowTextW(str);
+	str.Format(_T("%.6e"), DY_YL[3][3]);
+	txt_XYStress3.SetWindowTextW(str);
+	str.Format(_T("%.6e"), DY_YL[1][4]);
+	txt_XStress4.SetWindowTextW(str);
+	str.Format(_T("%.6e"), DY_YL[2][4]);
+	txt_YStress4.SetWindowTextW(str);
+	str.Format(_T("%.6e"), DY_YL[3][4]);
+	txt_XYStress4.SetWindowTextW(str);
 }
 
 
