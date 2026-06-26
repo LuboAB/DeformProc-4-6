@@ -179,8 +179,8 @@ void CDeformProcDlg::OnBnClickedOk()
 	const double E = 30000000;
 	const double nou = 0.3;
 	const double t = 1;
-	const int dy_n = 2; //系统单元总数
-	const int jd_n = 4; //系统节点总数
+	const int dy_n = 4; //系统单元总数
+	const int jd_n = 6; //系统节点总数
 	const int jd_n2 = 2 * jd_n;
 	const int dy_jdn = 3; //单元含有的节点数
 	double jd_x[100]; //节点坐标变量[节点号]
@@ -217,13 +217,23 @@ void CDeformProcDlg::OnBnClickedOk()
 	double ss1[jd_n2 + 1][jd_n2 + 1];
 
 	//C  定义已知条件
-	jd_x[1] = 0; jd_x[2] = 0; jd_x[3] = 20; jd_x[4] = 20;//节点位置
-	jd_y[1] = 0; jd_y[2] = 10; jd_y[3] = 10; jd_y[4] = 0;
-	F_all[5] = 100 * t*T / 20; F_all[6] = 0; //已知载荷
-	F_all[7] = 100 * t*T / 20; F_all[8] = 0;
-	for (int j = 1; j <= jd_n2; j++){
+	const int dy_jd[dy_n + 1][dy_jdn] = {
+		{ 0, 0, 0 },
+		{ 1, 6, 2 },
+		{ 1, 5, 6 },
+		{ 5, 3, 6 },
+		{ 5, 4, 3 }
+	};
+
+	for (int j = 0; j <= jd_n2; j++){
+		F_all[j] = 0;
 		d_all[j] = 10000;
 	}
+
+	jd_x[1] = 0; jd_x[2] = 0; jd_x[3] = 20; jd_x[4] = 20; jd_x[5] = 10; jd_x[6] = 10;//节点位置
+	jd_y[1] = 0; jd_y[2] = 10; jd_y[3] = 10; jd_y[4] = 0; jd_y[5] = 0; jd_y[6] = 10;
+	F_all[5] = 100 * t*T / 20; F_all[6] = 0; //已知载荷
+	F_all[7] = 100 * t*T / 20; F_all[8] = 0;
 	d_all[1] = d_all[2] = d_all[3] = d_all[4] = 0; // 约束条件
 
 	//D 计算相关系数
@@ -233,26 +243,16 @@ void CDeformProcDlg::OnBnClickedOk()
 			for (int k = 0; k <= jd_n2; k++)
 				K_e[j][k][i] = K_ea[j][k][i] = K_ea1[j][k][i] = 0;
 		}
-		switch (i)
+		ii = dy_jd[i][0];
+		jj = dy_jd[i][1];
+		kk = dy_jd[i][2];
+		for (int j = 0; j < dy_jdn; j++)
 		{
-		case 1:
-			ii = 1; jj = 3; kk = 2;
-			K_e[1][0][i] = K_e[2][0][i] = ii;//用0行0列标记每列每行所属的节点号
-			K_e[3][0][i] = K_e[4][0][i] = jj;
-			K_e[5][0][i] = K_e[6][0][i] = kk;
-			for (int j = 1; j <= 2 * dy_jdn; j++)
-				K_e[0][j][i] = K_e[j][0][i];
-			break;
-		case 2:
-			ii = 1; jj = 4; kk = 3;
-			K_e[1][0][i] = K_e[2][0][i] = ii;
-			K_e[3][0][i] = K_e[4][0][i] = jj;
-			K_e[5][0][i] = K_e[6][0][i] = kk;
-			for (int j = 1; j <= 2 * dy_jdn; j++)
-				K_e[0][j][i] = K_e[j][0][i];
-			break;
+			mm1 = dy_jd[i][j];
+			K_e[2 * j + 1][0][i] = K_e[2 * j + 2][0][i] = mm1;//用0行0列标记每列每行所属的节点号
 		}
-
+		for (int j = 1; j <= 2 * dy_jdn; j++)
+			K_e[0][j][i] = K_e[j][0][i];
 		for (int j = 1; j <= jd_n2; j++)
 			K_ea[j][0][i] = K_e[j][0][i];
 		for (int k = 1; k <= jd_n2; k++)
@@ -376,12 +376,15 @@ void CDeformProcDlg::OnBnClickedOk()
 		d_all[i] = (F_all[i] - ff1) / K_all[i][i];
 	}
 	//H 求解单元应力
-	d_dy[1][1] = d_all[1]; d_dy[2][1] = d_all[2]; //构造单元节点位移向量
-	d_dy[3][1] = d_all[5]; d_dy[4][1] = d_all[6];
-	d_dy[5][1] = d_all[3]; d_dy[6][1] = d_all[4];
-	d_dy[1][2] = d_all[1]; d_dy[2][2] = d_all[2];
-	d_dy[3][2] = d_all[7]; d_dy[4][2] = d_all[8];
-	d_dy[5][2] = d_all[5]; d_dy[6][2] = d_all[6];
+	for (int i = 1; i <= dy_n; i++)
+	{
+		for (int j = 0; j < dy_jdn; j++)
+		{
+			mm1 = dy_jd[i][j];
+			d_dy[2 * j + 1][i] = d_all[2 * mm1 - 1];
+			d_dy[2 * j + 2][i] = d_all[2 * mm1];
+		}
+	}
 	for (int i = 1; i <= dy_n; i++)
 	{
 		for (int j = 1; j <= 3; j++){  //计算单元应变矩阵与单位位移向量之积
